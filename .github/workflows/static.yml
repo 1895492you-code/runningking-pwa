@@ -1,0 +1,41 @@
+name: Publish RunningKing v0.2.31 PWA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Verify and extract the published PWA
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/RunningKing-v0.2.31-PWA.zip"
+          cat pwa-v0.2.31.zip.part-a{a,b,c,d,e,f} > "$archive"
+          printf '%s  %s\n' 55a3953862d022f6c176639d0b1e163c98ebcef18b8e0e29d850a7e7ac2559ad "$archive" | sha256sum -c -
+          mkdir dist
+          unzip -q "$archive" -d dist
+          test -s dist/index.html
+          test -s dist/sw.js
+          test -s dist/manifest.webmanifest
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v5
+        id: deployment
