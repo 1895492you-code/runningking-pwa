@@ -7,6 +7,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -34,8 +35,29 @@ jobs:
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
           touch dist/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm Pages artifact is available
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifact_api="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"
+          for wait in 2 4 8 16; do
+            ids=$(gh api "$artifact_api" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' || true)
+            if [[ -n "$ids" ]]; then exit 0; fi
+            sleep "$wait"
+          done
+          echo "GitHub did not make the Pages artifact visible" >&2
+          exit 1
       - uses: actions/deploy-pages@v5
         id: deployment
