@@ -1,4 +1,4 @@
-name: Publish RunningKing v0.2.32 PWA
+name: Publish RunningKing v0.2.33 PWA
 on:
   push:
     branches: [main]
@@ -28,9 +28,9 @@ jobs:
           printf '%s  %s\n' 55a3953862d022f6c176639d0b1e163c98ebcef18b8e0e29d850a7e7ac2559ad "$archive" | sha256sum -c -
           mkdir dist
           unzip -q "$archive" -d dist
-          update="$RUNNER_TEMP/RunningKing-v0.2.32-update"
-          update_file=runningking-v0.2.32-static-update.zip
-          printf '%s  %s\n' 4d131786be82fb9be8016e1b6a672374e834a6ff9d3daf4c236e28f491d42925 "$update_file" | sha256sum -c -
+          update="$RUNNER_TEMP/RunningKing-v0.2.33-update"
+          update_file=runningking-v0.2.33-static-update.zip
+          printf '%s  %s\n' f4ce34a2ca83fc2a88ba38f69522d82e1023a0481ac912d61a63006ad49a1a94 "$update_file" | sha256sum -c -
           mkdir "$update"
           unzip -q "$update_file" -d "$update"
           while IFS= read -r outdated; do
