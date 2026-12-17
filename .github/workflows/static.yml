@@ -1,4 +1,4 @@
-name: Publish RunningKing v0.2.31 PWA
+name: Publish RunningKing v0.2.32 PWA
 on:
   push:
     branches: [main]
@@ -28,6 +28,20 @@ jobs:
           printf '%s  %s\n' 55a3953862d022f6c176639d0b1e163c98ebcef18b8e0e29d850a7e7ac2559ad "$archive" | sha256sum -c -
           mkdir dist
           unzip -q "$archive" -d dist
+          update="$RUNNER_TEMP/RunningKing-v0.2.32-update"
+          update_file=runningking-v0.2.32-static-update.zip
+          printf '%s  %s\n' 4d131786be82fb9be8016e1b6a672374e834a6ff9d3daf4c236e28f491d42925 "$update_file" | sha256sum -c -
+          mkdir "$update"
+          unzip -q "$update_file" -d "$update"
+          while IFS= read -r outdated; do
+            case "$outdated" in
+              assets/index-B9X-0ePB.css|assets/index-DH8MUA8U.js) rm -f "dist/$outdated" ;;
+              *) printf 'Unexpected deployment path: %s\n' "$outdated" >&2; exit 1 ;;
+            esac
+          done < "$update/removed-paths.txt"
+          cp -R "$update/files/." dist/
+          (cd dist && sha256sum --strict -c "$update/SHA256FILES" &&
+            diff <(find . -type f -printf '%P\n' | LC_ALL=C sort) <(cut -c67- "$update/SHA256FILES" | LC_ALL=C sort))
           test -s dist/index.html
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
