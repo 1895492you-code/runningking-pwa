@@ -1,4 +1,4 @@
-name: Publish RunningKing v0.2.37 PWA
+name: Publish RunningKing v0.2.38 PWA
 on:
   push:
     branches: [main]
@@ -28,9 +28,9 @@ jobs:
           printf '%s  %s\n' 55a3953862d022f6c176639d0b1e163c98ebcef18b8e0e29d850a7e7ac2559ad "$archive" | sha256sum -c -
           mkdir dist
           unzip -q "$archive" -d dist
-          update="$RUNNER_TEMP/RunningKing-v0.2.37-update"
-          update_file=runningking-v0.2.37-static-update.zip
-          printf '%s  %s\n' ef16d52e94c2416318534d13858ad7a516dde57bf26a61f5dc17d5bc891bc625 "$update_file" | sha256sum -c -
+          update="$RUNNER_TEMP/RunningKing-v0.2.38-update"
+          update_file=runningking-v0.2.38-static-update.zip
+          printf '%s  %s\n' eecb2ae05d8e22c2f9e2a55796eeffc576627003a094dd6d934e4b9e12c699c2 "$update_file" | sha256sum -c -
           mkdir "$update"
           unzip -q "$update_file" -d "$update"
           while IFS= read -r outdated; do
@@ -45,6 +45,15 @@ jobs:
           test -s dist/index.html
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
+          # Give the opt-in test independent metadata, scope and assets.
+          edge="$RUNNER_TEMP/RunningKing-v0.2.38-edge"
+          cp -R dist "$edge"
+          cp -R "$update/edge-files/." "$edge"/
+          (cd "$edge" && sha256sum --strict -c "$update/EDGE-SHA256FILES" &&
+            diff <(find . -type f -printf '%P\n' | LC_ALL=C sort) <(cut -c67- "$update/EDGE-SHA256FILES" | LC_ALL=C sort))
+          grep -Fq 'black-translucent' "$edge/index.html"
+          if grep -Fq 'black-translucent' dist/index.html; then exit 1; fi
+          mv "$edge" dist/edge-test
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:
