@@ -1,4 +1,4 @@
-name: Publish RunningKing v0.2.76 PWA
+name: Publish RunningKing v0.2.80 PWA
 on:
   push:
     branches: [main]
@@ -28,10 +28,10 @@ jobs:
           printf '%s  %s\n' 55a3953862d022f6c176639d0b1e163c98ebcef18b8e0e29d850a7e7ac2559ad "$archive" | sha256sum -c -
           mkdir dist
           unzip -q "$archive" -d dist
-          update="$RUNNER_TEMP/RunningKing-v0.2.76-update"
-          update_file="$RUNNER_TEMP/RunningKing-v0.2.76-static-update.zip"
-          base64 --decode runningking-v0.2.76-static-update.zip.b64 > "$update_file"
-          printf '%s  %s\n' 37aedf3ec217d55ded2fcfffe990c95c8c1179531be84f783371583ad02f7bcd "$update_file" | sha256sum -c -
+          update="$RUNNER_TEMP/RunningKing-v0.2.80-update"
+          update_file="$RUNNER_TEMP/RunningKing-v0.2.80-static-update.zip"
+          base64 --decode runningking-v0.2.80-static-update.zip.b64 > "$update_file"
+          printf '%s  %s\n' d3d3276dc62790da9ebdf8ebfa8923ece7d14f09083b0c77b7fad4e47642004c "$update_file" | sha256sum -c -
           mkdir "$update"
           unzip -q "$update_file" -d "$update"
           while IFS= read -r outdated; do
@@ -47,7 +47,7 @@ jobs:
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
           # Give the opt-in test independent metadata, scope and assets.
-          edge="$RUNNER_TEMP/RunningKing-v0.2.76-edge"
+          edge="$RUNNER_TEMP/RunningKing-v0.2.80-edge"
           cp -R dist "$edge"
           cp -R "$update/edge-files/." "$edge"/
           (cd "$edge" && sha256sum --strict -c "$update/EDGE-SHA256FILES" &&
